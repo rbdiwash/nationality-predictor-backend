@@ -1,0 +1,41 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Name {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  createdAt   DateTime @default(now())
+
+  countries   NameCountry[]
+  insight     NameInsight?
+}
+
+model NameCountry {
+  id          String   @id @default(uuid())
+  countryCode String
+  probability Float
+
+  nameId      String
+  name        Name     @relation(fields: [nameId], references: [id], onDelete: Cascade)
+
+  @@index([nameId])
+}
+
+model NameInsight {
+  id            String   @id @default(uuid())
+  aiExplanation String
+  createdAt     DateTime @default(now())
+
+  nameId        String   @unique
+  name          Name     @relation(fields: [nameId], references: [id], onDelete: Cascade)
+}
+
